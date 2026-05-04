@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Forum category (fixed set; seeded on first run).
+model Category {
+  id          String   @id
+  name        String
+  description String
+  threads     Thread[]
+}
+
+/// Short “ideas wall” posts.
+model Idea {
+  id        String   @id @default(uuid())
+  body      String
+  author    String
+  createdAt DateTime @default(now())
+}
+
+model Thread {
+  id         String   @id @default(uuid())
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+  title      String
+  author     String
+  createdAt  DateTime @default(now())
+  posts      Post[]
+}
+
+model Post {
+  id        String   @id @default(uuid())
+  threadId  String
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  body      String
+  author    String
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}

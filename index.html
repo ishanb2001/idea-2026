@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A creative hub to share ideas, find collaborators, and discuss work in a community forum."
+    />
+    <title>Collective — Creative hub &amp; ideas forum</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink: #14120f;
+        --paper: #f7f4ef;
+        --card: #fffefa;
+        --muted: #5c5650;
+        --line: rgba(20, 18, 15, 0.12);
+        --accent: #c45d35;
+        --accent-dim: rgba(196, 93, 53, 0.14);
+        --accent-hover: #a84d2c;
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 18px 50px rgba(20, 18, 15, 0.08);
+        --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman",
+          serif;
+        --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell,
+          "Noto Sans", sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #f2ebe3;
+          --paper: #12100e;
+          --card: #1b1815;
+          --muted: #a39b93;
+          --line: rgba(242, 235, 227, 0.12);
+          --accent: #e8956c;
+          --accent-dim: rgba(232, 149, 108, 0.15);
+          --accent-hover: #f0aa84;
+          --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--sans);
+        font-size: 1rem;
+        line-height: 1.55;
+        background: var(--paper);
+        color: var(--ink);
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        z-index: 100;
+        padding: 0.5rem 1rem;
+        background: var(--accent);
+        color: #fff;
+        text-decoration: none;
+        border-radius: var(--radius-sm);
+      }
+      .skip-link:focus {
+        left: 0.75rem;
+        top: 0.75rem;
+      }
+
+      .wrap {
+        width: min(1120px, 100% - 2rem);
+        margin-inline: auto;
+      }
+
+      /* Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: color-mix(in srgb, var(--paper) 88%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--line);
+      }
+      .site-header__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.85rem 0;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        text-decoration: none;
+        color: inherit;
+      }
+      .brand__name {
+        font-family: var(--font);
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .brand__tag {
+        font-size: 0.8rem;
+        color: var(--muted);
+        display: none;
+      }
+      @media (min-width: 640px) {
+        .brand__tag {
+          display: inline;
+        }
+      }
+      .nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem 0.5rem;
+      }
+      .nav button {
+        font: inherit;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 0.45rem 0.7rem;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: color 0.15s, background 0.15s;
+      }
+      .nav button:hover {
+        color: var(--ink);
+        background: var(--accent-dim);
+      }
+      .nav button[aria-current="true"] {
+        color: var(--ink);
+        background: var(--accent-dim);
+        font-weight: 600;
+      }
+      .header-auth {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        justify-content: flex-end;
+      }
+      .auth-panel {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+      .auth-hello {
+        font-size: 0.88rem;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .user-pill {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .user-pill input {
+        width: 9rem;
+        max-width: 40vw;
+        padding: 0.35rem 0.5rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--card);
+        color: inherit;
+        font: inherit;
+      }
+      .user-pill input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .auth-dialog {
+        max-width: 100%;
+        width: min(400px, 100vw - 2rem);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card);
+        color: var(--ink);
+        padding: 0;
+        box-shadow: var(--shadow);
+      }
+      .auth-dialog::backdrop {
+        background: rgba(20, 18, 15, 0.45);
+      }
+      .auth-dialog__head {
+        display: flex;
+        border-bottom: 1px solid var(--line);
+      }
+      .auth-dialog__head button {
+        flex: 1;
+        font: inherit;
+        font-weight: 600;
+        padding: 0.75rem 1rem;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .auth-dialog__head button[aria-selected="true"] {
+        color: var(--ink);
+        background: var(--accent-dim);
+        box-shadow: inset 0 -2px 0 var(--accent);
+      }
+      .auth-dialog__body {
+        padding: 1.1rem 1.15rem 1.25rem;
+      }
+      .auth-field {
+        margin-bottom: 0.85rem;
+      }
+      .auth-field label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 0.35rem;
+      }
+      .auth-field input {
+        width: 100%;
+        padding: 0.55rem 0.65rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--line);
+        background: var(--paper);
+        color: inherit;
+        font: inherit;
+      }
+      .auth-field input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .auth-dialog__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        justify-content: flex-end;
+        margin-top: 0.5rem;
+      }
+
+      /* Hero */
+      .hero {
+        padding: clamp(2.5rem, 6vw, 4.5rem) 0 2rem;
+      }
+      .hero__grid {
+        display: grid;
+        gap: 2rem;
+        align-items: end;
+      }
+      @media (min-width: 800px) {
+        .hero__grid {
+          grid-template-columns: 1.1fr 0.9fr;
+        }
+      }
+      .hero h1 {
+        font-family: var(--font);
+        font-size: clamp(2.1rem, 4.5vw, 3.15rem);
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        margin: 0 0 1rem;
+      }
+      .hero__lead {
+        font-size: 1.1rem;
+        color: var(--muted);
+        max-width: 38ch;
+        margin: 0 0 1.5rem;
+      }
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        font: inherit;
+        font-weight: 600;
+        padding: 0.65rem 1.15rem;
+        border-radius: 999px;
+        border: 0;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 0.15s, transform 0.12s;
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn--primary {
+        background: var(--accent);
+        color: #fff;
+      }
+      .btn--primary:hover {
+        background: var(--accent-hover);
+      }
+      .btn--ghost {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      .btn--ghost:hover {
+        background: var(--accent-dim);
+      }
+      .btn--small {
+        padding: 0.45rem 0.85rem;
+        font-size: 0.9rem;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .hero__panel {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card);
+        box-shadow: var(--shadow);
+        padding: 1.25rem 1.35rem;
+      }
+      .hero__panel h2 {
+        font-family: var(--font);
+        font-size: 1.05rem;
+        margin: 0 0 0.75rem;
+      }
+      .hero__panel label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 0.35rem;
+      }
+      .hero__panel textarea {
+        width: 100%;
+        min-height: 5.5rem;
+        resize: vertical;
+        padding: 0.65rem 0.75rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--line);
+        background: var(--paper);
+        color: inherit;
+        font: inherit;
+        margin-bottom: 0.75rem;
+      }
+      .hero__panel textarea:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .hero__hint {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      /* Sections */
+      main > section {
+        padding: 2.25rem 0 3rem;
+      }
+      section h2.section-title {
+        font-family: var(--font);
+        font-size: clamp(1.5rem, 2.5vw, 1.85rem);
+        margin: 0 0 0.35rem;
+        letter-spacing: -0.02em;
+      }
+      .section-desc {
+        color: var(--muted);
+        margin: 0 0 1.5rem;
+        max-width: 52ch;
+      }
+
+      /* Idea cards */
+      .idea-grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      }
+      .idea-card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card);
+        padding: 1.1rem 1.15rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .idea-card__meta {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .idea-card p {
+        margin: 0;
+        flex: 1;
+        font-size: 0.95rem;
+      }
+
+      /* Forum layout */
+      .forum-layout {
+        display: grid;
+        gap: 1.5rem;
+      }
+      @media (min-width: 880px) {
+        .forum-layout {
+          grid-template-columns: 240px 1fr;
+          align-items: start;
+        }
+      }
+      .cat-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card);
+        overflow: hidden;
+      }
+      .cat-list li button {
+        width: 100%;
+        text-align: left;
+        font: inherit;
+        padding: 0.75rem 1rem;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        background: transparent;
+        cursor: pointer;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+      }
+      .cat-list li:last-child button {
+        border-bottom: 0;
+      }
+      .cat-list li button:hover {
+        background: var(--accent-dim);
+      }
+      .cat-list li button[aria-current="true"] {
+        background: var(--accent-dim);
+        font-weight: 600;
+      }
+      .cat-list .cat-desc {
+        font-size: 0.8rem;
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      .forum-main {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card);
+        min-height: 320px;
+        display: flex;
+        flex-direction: column;
+      }
+      .forum-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .forum-toolbar h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-family: var(--font);
+      }
+      .thread-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .thread-list button {
+        width: 100%;
+        text-align: left;
+        font: inherit;
+        padding: 0.85rem 1rem;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        background: transparent;
+        cursor: pointer;
+        color: inherit;
+      }
+      .thread-list button:hover {
+        background: var(--accent-dim);
+      }
+      .thread-title {
+        font-weight: 600;
+        display: block;
+        margin-bottom: 0.25rem;
+      }
+      .thread-meta {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .thread-view {
+        display: none;
+        flex-direction: column;
+        flex: 1;
+      }
+      .thread-view.is-open {
+        display: flex;
+      }
+      .browse-view.is-hidden {
+        display: none;
+      }
+      .thread-head {
+        padding: 1rem 1rem 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .thread-head h3 {
+        margin: 0;
+        font-family: var(--font);
+        font-size: 1.15rem;
+      }
+      .post-stream {
+        padding: 0.75rem 1rem 1rem;
+        flex: 1;
+        overflow-y: auto;
+        max-height: min(55vh, 480px);
+      }
+      .post {
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .post:last-child {
+        border-bottom: 0;
+      }
+      .post__author {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .post__when {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-left: 0.35rem;
+      }
+      .post__body {
+        margin: 0.45rem 0 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 0.95rem;
+      }
+      .reply-box {
+        padding: 1rem;
+        border-top: 1px solid var(--line);
+        background: color-mix(in srgb, var(--paper) 40%, var(--card));
+      }
+      .reply-box textarea {
+        width: 100%;
+        min-height: 4.5rem;
+        resize: vertical;
+        padding: 0.6rem 0.7rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: inherit;
+        font: inherit;
+        margin-bottom: 0.6rem;
+      }
+      .reply-box textarea:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .new-thread {
+        padding: 1rem;
+        border-top: 1px solid var(--line);
+      }
+      .new-thread label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 0.35rem;
+      }
+      .new-thread input[type="text"] {
+        width: 100%;
+        padding: 0.55rem 0.65rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--line);
+        background: var(--paper);
+        color: inherit;
+        font: inherit;
+        margin-bottom: 0.6rem;
+      }
+      .new-thread input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Scale / education panel */
+      .scale-panel {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card);
+        padding: 1.25rem 1.35rem;
+      }
+      .scale-panel h3 {
+        font-family: var(--font);
+        margin: 0 0 0.75rem;
+        font-size: 1.15rem;
+      }
+      .scale-panel ul {
+        margin: 0;
+        padding-left: 1.2rem;
+        color: var(--muted);
+      }
+      .scale-panel li {
+        margin-bottom: 0.5rem;
+      }
+      .scale-panel strong {
+        color: var(--ink);
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 2rem 0 2.5rem;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.5rem;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 1.25rem;
+        right: 1.25rem;
+        left: 1.25rem;
+        margin: 0 auto;
+        max-width: 380px;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-sm);
+        background: var(--ink);
+        color: var(--paper);
+        font-size: 0.9rem;
+        box-shadow: var(--shadow);
+        z-index: 100;
+        transform: translateY(120%);
+        opacity: 0;
+        transition: transform 0.25s, opacity 0.25s;
+        pointer-events: none;
+      }
+      .toast.is-visible {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="brand" href="#" data-nav="home" id="logo-link">
+          <span class="brand__name">Collective</span>
+          <span class="brand__tag">creative hub</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <button type="button" data-nav="home" aria-current="true">Home</button>
+          <button type="button" data-nav="ideas">Ideas</button>
+          <button type="button" data-nav="forum">Forum</button>
+          <button type="button" data-nav="scale">At scale</button>
+        </nav>
+        <div class="header-auth">
+          <div id="auth-server" class="auth-panel">
+            <div id="auth-guest" class="auth-panel">
+              <button type="button" class="btn btn--ghost btn--small" id="btn-open-login">
+                Log in
+              </button>
+              <button type="button" class="btn btn--primary btn--small" id="btn-open-register">
+                Sign up
+              </button>
+            </div>
+            <div id="auth-user" class="auth-panel" hidden>
+              <span class="auth-hello" id="auth-user-label" aria-live="polite"></span>
+              <button type="button" class="btn btn--ghost btn--small" id="btn-logout">
+                Log out
+              </button>
+            </div>
+          </div>
+          <div class="user-pill" id="anon-name-wrap">
+            <label for="display-name">Name</label>
+            <input
+              id="display-name"
+              type="text"
+              maxlength="40"
+              placeholder="Anonymous"
+              autocomplete="nickname"
+              aria-describedby="name-hint"
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Home -->
+      <section id="view-home" class="hero">
+        <div class="wrap hero__grid">
+          <div>
+            <h1>A home for ideas, craft, and generous peers.</h1>
+            <p class="hero__lead">
+              Collective is a place for designers, writers, musicians, filmmakers, and makers to
+              share sparks, get feedback, and find people who care about the same weird problems you
+              do.
+            </p>
+            <div class="hero__actions">
+              <button type="button" class="btn btn--primary" data-nav="ideas">Browse ideas</button>
+              <button type="button" class="btn btn--ghost" data-nav="forum">Open forum</button>
+            </div>
+          </div>
+          <div class="hero__panel" aria-labelledby="spotlight-label">
+            <h2 id="spotlight-label">Drop a quick idea</h2>
+            <label for="quick-idea">What are you exploring?</label>
+            <textarea
+              id="quick-idea"
+              maxlength="600"
+              placeholder="e.g. A zine about urban ecology told through street photography…"
+            ></textarea>
+            <button type="button" class="btn btn--primary" id="btn-quick-idea" style="width: 100%">
+              Post to the ideas wall
+            </button>
+            <p class="hero__hint" id="name-hint">
+              Sign up or log in when using the server—your username appears on posts. Otherwise set a
+              display name for anonymous-style posting.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ideas -->
+      <section id="view-ideas" hidden>
+        <div class="wrap">
+          <h2 class="section-title">Ideas wall</h2>
+          <p class="section-desc">
+            Short notes from the community—seeds for projects, collaborations, or late-night
+            curiosity.
+          </p>
+          <div class="idea-grid" id="idea-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Forum -->
+      <section id="view-forum" hidden>
+        <div class="wrap">
+          <h2 class="section-title">Forum</h2>
+          <p class="section-desc" id="forum-storage-desc">
+            Threads by topic. With <code>npm start</code> and PostgreSQL, posts go through GraphQL.
+            Opening <code>index.html</code> as a file uses your browser only—see
+            <strong>At scale</strong>.
+          </p>
+          <div class="forum-layout">
+            <div>
+              <p class="section-desc" style="margin-bottom: 0.5rem; font-size: 0.9rem">Categories</p>
+              <ul class="cat-list" id="category-list" aria-label="Forum categories"></ul>
+            </div>
+            <div class="forum-main">
+              <div class="browse-view" id="forum-browse">
+                <div class="forum-toolbar">
+                  <h3 id="forum-category-title">Pick a category</h3>
+                  <button type="button" class="btn btn--primary btn--small" id="btn-new-thread" hidden>
+                    New thread
+                  </button>
+                </div>
+                <ul class="thread-list" id="thread-list"></ul>
+                <div class="new-thread" id="new-thread-form" hidden>
+                  <label for="new-thread-title">Thread title</label>
+                  <input id="new-thread-title" type="text" maxlength="120" placeholder="What should we discuss?" />
+                  <label for="new-thread-body">First message</label>
+                  <textarea id="new-thread-body" maxlength="8000" placeholder="Context, questions, links…"></textarea>
+                  <button type="button" class="btn btn--primary" id="btn-create-thread">Create thread</button>
+                </div>
+              </div>
+              <div class="thread-view" id="thread-view" aria-live="polite">
+                <div class="thread-head">
+                  <div>
+                    <h3 id="thread-view-title"></h3>
+                    <p class="thread-meta" id="thread-view-meta"></p>
+                  </div>
+                  <button type="button" class="btn btn--ghost" id="btn-back-threads">← Threads</button>
+                </div>
+                <div class="post-stream" id="post-stream"></div>
+                <div class="reply-box">
+                  <label for="reply-body" class="visually-hidden">Reply</label>
+                  <textarea id="reply-body" maxlength="8000" placeholder="Write a reply…"></textarea>
+                  <button type="button" class="btn btn--primary" id="btn-reply">Post reply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- At scale -->
+      <section id="view-scale" hidden>
+        <div class="wrap">
+          <h2 class="section-title">Running a forum securely at larger scale</h2>
+          <p class="section-desc">
+            A single HTML file can’t authenticate users or enforce rules across the internet. For a
+            real community product, you layer services behind HTTPS and treat the browser as an
+            untrusted client.
+          </p>
+          <div class="scale-panel">
+            <h3>What production forums typically include</h3>
+            <ul>
+              <li>
+                <strong>HTTPS everywhere</strong> — TLS certificates (e.g. Let’s Encrypt) so traffic
+                can’t be trivially sniffed or tampered with on the wire.
+              </li>
+              <li>
+                <strong>Backend API + database</strong> — e.g. PostgreSQL for threads, posts, users,
+                moderation flags; the browser never becomes the source of truth for permissions.
+              </li>
+              <li>
+                <strong>Real accounts</strong> — OAuth (Google, GitHub, etc.), magic links, or email
+                verification; optional 2FA for elevated roles (mods, admins).
+              </li>
+              <li>
+                <strong>Server-side validation</strong> — repeat every rule (length limits, rate
+                limits, banned words policy) on the server; never trust client-only checks.
+              </li>
+              <li>
+                <strong>Abuse controls</strong> — rate limiting per IP/user, CAPTCHA at signup,
+                report/flag flows, admin moderation queues, and backups.
+              </li>
+              <li>
+                <strong>Optional extras</strong> — WAF/CDN (Cloudflare, etc.), searchable indexes,
+                email digests, and legal pages (terms, privacy, DMCA) once you’re public.
+              </li>
+            </ul>
+            <p style="margin: 1rem 0 0; color: var(--muted); font-size: 0.92rem">
+              Popular stacks: hosted backends (Supabase, Firebase, Appwrite), frameworks (Next.js,
+              Rails, Django), or forum software (Discourse self-hosted) if you want battleship-tested
+              moderation and notifications out of the box.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span id="footer-primary">Collective — creative hub.</span>
+        <span id="footer-secondary">Run the server + PostgreSQL locally or deploy for a public site — see README.md.</span>
+      </div>
+    </footer>
+
+    <dialog id="auth-dialog" class="auth-dialog" aria-labelledby="auth-dialog-title">
+      <h2 id="auth-dialog-title" class="visually-hidden">Account</h2>
+      <div class="auth-dialog__head" role="tablist" aria-label="Log in or sign up">
+        <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login">
+          Log in
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-register"
+          aria-selected="false"
+          aria-controls="panel-register"
+        >
+          Sign up
+        </button>
+      </div>
+      <div class="auth-dialog__body">
+        <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+          <form id="form-login" autocomplete="on">
+            <div class="auth-field">
+              <label for="login-id">Email or username</label>
+              <input
+                id="login-id"
+                type="text"
+                required
+                maxlength="255"
+                autocomplete="username"
+              />
+            </div>
+            <div class="auth-field">
+              <label for="login-password">Password</label>
+              <input
+                id="login-password"
+                type="password"
+                required
+                minlength="8"
+                autocomplete="current-password"
+              />
+            </div>
+            <div class="auth-dialog__actions">
+              <button type="button" class="btn btn--ghost" id="btn-auth-cancel">Cancel</button>
+              <button type="submit" class="btn btn--primary">Log in</button>
+            </div>
+          </form>
+        </div>
+        <div id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden>
+          <form id="form-register" autocomplete="on">
+            <div class="auth-field">
+              <label for="reg-username">Username</label>
+              <input
+                id="reg-username"
+                type="text"
+                required
+                minlength="3"
+                maxlength="32"
+                pattern="[a-zA-Z0-9_]{3,32}"
+                title="3–32 characters: letters, numbers, underscore"
+                autocomplete="username"
+              />
+            </div>
+            <div class="auth-field">
+              <label for="reg-email">Email</label>
+              <input id="reg-email" type="email" required maxlength="255" autocomplete="email" />
+            </div>
+            <div class="auth-field">
+              <label for="reg-password">Password</label>
+              <input
+                id="reg-password"
+                type="password"
+                required
+                minlength="8"
+                autocomplete="new-password"
+              />
+            </div>
+            <div class="auth-dialog__actions">
+              <button type="button" class="btn btn--ghost" id="btn-auth-cancel-2">Cancel</button>
+              <button type="submit" class="btn btn--primary">Create account</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      window.__COLLECTIVE_GRAPHQL__ = window.__COLLECTIVE_GRAPHQL__ || "/graphql";
+    </script>
+    <script>
+      (function () {
+        "use strict";
+
+        var GRAPHQL_ENDPOINT =
+          typeof window.__COLLECTIVE_GRAPHQL__ === "string"
+            ? window.__COLLECTIVE_GRAPHQL__
+            : "/graphql";
+        var useApi = false;
+        var AUTH_TOKEN_KEY = "collective-auth-token";
+        var AUTH_USER_KEY = "collective-auth-user";
+        var currentUser = null;
+        try {
+          var _savedUser = localStorage.getItem(AUTH_USER_KEY);
+          if (_savedUser) currentUser = JSON.parse(_savedUser);
+        } catch (e) {}
+
+        function gqlHeaders() {
+          var h = { "Content-Type": "application/json" };
+          try {
+            var t = localStorage.getItem(AUTH_TOKEN_KEY);
+            if (t) h.Authorization = "Bearer " + t;
+          } catch (e) {}
+          return h;
+        }
+
+        function resolveGraphqlUrl() {
+          if (/^https?:\/\//i.test(GRAPHQL_ENDPOINT)) return GRAPHQL_ENDPOINT;
+          try {
+            return new URL(GRAPHQL_ENDPOINT, window.location.href).href;
+          } catch (e) {
+            return GRAPHQL_ENDPOINT;
+          }
+        }
+
+        function gql(query, variables) {
+          return fetch(resolveGraphqlUrl(), {
+            method: "POST",
+            headers: gqlHeaders(),
+            body: JSON.stringify({ query: query, variables: variables || {} }),
+          }).then(function (res) {
+            return res.text().then(function (text) {
+              var data = null;
+              try {
+                data = text ? JSON.parse(text) : null;
+              } catch (e) {
+                throw new Error(
+                  !res.ok
+                    ? res.statusText + " (" + res.status + ")"
+                    : "Server returned invalid JSON."
+                );
+              }
+              if (!res.ok) {
+                var msg =
+                  (data &&
+                    data.errors &&
+                    data.errors[0] &&
+                    data.errors[0].message) ||
+                  (data && data.message) ||
+                  res.statusText + " (" + res.status + ")";
+                throw new Error(msg);
+              }
+              return data;
+            });
+          });
+        }
+
+        function handleGqlErrors(data) {
+          if (data.errors && data.errors.length) {
+            throw new Error(data.errors[0].message || "GraphQL error");
+          }
+        }
+
+        function updateStorageHints() {
+          var foot = document.getElementById("footer-secondary");
+          var forumDesc = document.getElementById("forum-storage-desc");
+          if (useApi) {
+            if (foot)
+              foot.textContent =
+                "Connected: GraphQL API + PostgreSQL (see README.md to deploy publicly).";
+            if (forumDesc)
+              forumDesc.innerHTML =
+                "Threads by topic. Posts are stored in the database through the GraphQL API.";
+          } else {
+            if (foot)
+              foot.textContent =
+                "Run docker compose up -d, npm run db:setup, npm start — see README.md.";
+            if (forumDesc)
+              forumDesc.innerHTML =
+                'Threads by topic. With <code>npm start</code>, posts go to SQLite via GraphQL. Opening as a file uses localStorage only—see <strong>At scale</strong>.';
+          }
+        }
+
+        function initFromApi() {
+          return gql(
+            "query Init { categories { id name description } ideas { id body author createdAt } allThreads { id categoryId title author createdAt posts { id threadId body author createdAt } } }"
+          ).then(function (data) {
+            handleGqlErrors(data);
+            if (!data.data) return;
+            useApi = true;
+            categories.length = 0;
+            data.data.categories.forEach(function (c) {
+              categories.push(c);
+            });
+            var apiIdeas = data.data.ideas || [];
+            state.ideas = apiIdeas.slice().reverse();
+            state.threads = (data.data.allThreads || []).map(function (t) {
+              return {
+                id: t.id,
+                categoryId: t.categoryId,
+                title: t.title,
+                author: t.author,
+                createdAt: t.createdAt,
+                posts: (t.posts || []).map(function (p) {
+                  return {
+                    id: p.id,
+                    body: p.body,
+                    author: p.author,
+                    createdAt: p.createdAt,
+                  };
+                }),
+              };
+            });
+            state.version = 1;
+            updateStorageHints();
+            updateAuthUI();
+            return gql(
+              "query { authType: __type(name: \"AuthPayload\") { name } __schema { mutationType { fields { name } } } }"
+            ).then(function (meta) {
+              var hasAuthSchema = !!(
+                meta.data &&
+                meta.data.authType &&
+                meta.data.authType.name
+              );
+              if (hasAuthSchema) return;
+              var fields =
+                (meta.data &&
+                  meta.data.__schema &&
+                  meta.data.__schema.mutationType &&
+                  meta.data.__schema.mutationType.fields) ||
+                [];
+              var names = fields.map(function (f) {
+                return f.name;
+              });
+              var looksLikeCollective = names.indexOf("createIdea") !== -1;
+              if (!looksLikeCollective) return;
+              var npmCmd = "npm" + " start";
+              toast(
+                "This Collective server has no sign-up (old process on port 4000). Quit it, open Terminal in this project, run " +
+                  npmCmd +
+                  ", then hard-refresh."
+              );
+            }).catch(function () {});
+          });
+        }
+
+        function saveSession(token, user) {
+          currentUser = user;
+          try {
+            localStorage.setItem(AUTH_TOKEN_KEY, token);
+            localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+          } catch (e) {}
+          var ni = document.getElementById("display-name");
+          if (ni) ni.value = user.username || "";
+          updateAuthUI();
+        }
+
+        function clearSession() {
+          currentUser = null;
+          try {
+            localStorage.removeItem(AUTH_TOKEN_KEY);
+            localStorage.removeItem(AUTH_USER_KEY);
+          } catch (e) {}
+          try {
+            var ni = document.getElementById("display-name");
+            var saved = localStorage.getItem("collective-display-name") || "";
+            if (ni) ni.value = saved;
+          } catch (e2) {}
+          updateAuthUI();
+        }
+
+        function updateAuthUI() {
+          var serverEl = document.getElementById("auth-server");
+          var guestEl = document.getElementById("auth-guest");
+          var userEl = document.getElementById("auth-user");
+          var labelEl = document.getElementById("auth-user-label");
+          var anonWrap = document.getElementById("anon-name-wrap");
+          if (!serverEl || !guestEl || !userEl || !anonWrap) return;
+          serverEl.hidden = false;
+          if (useApi && currentUser && currentUser.username) {
+            guestEl.hidden = true;
+            userEl.hidden = false;
+            if (labelEl) labelEl.textContent = "@" + currentUser.username;
+            anonWrap.hidden = true;
+          } else {
+            guestEl.hidden = false;
+            userEl.hidden = true;
+            anonWrap.hidden = false;
+          }
+        }
+
+        function refreshSession() {
+          if (!useApi) {
+            updateAuthUI();
+            return Promise.resolve();
+          }
+          var token = null;
+          try {
+            token = localStorage.getItem(AUTH_TOKEN_KEY);
+          } catch (e) {}
+          if (!token) {
+            currentUser = null;
+            updateAuthUI();
+            return Promise.resolve();
+          }
+          return gql("query { me { id username email createdAt } }").then(function (data) {
+            handleGqlErrors(data);
+            if (data.data && data.data.me) {
+              currentUser = data.data.me;
+              try {
+                localStorage.setItem(AUTH_USER_KEY, JSON.stringify(currentUser));
+              } catch (e2) {}
+              var ni = document.getElementById("display-name");
+              if (ni) ni.value = currentUser.username;
+            } else {
+              clearSession();
+            }
+            updateAuthUI();
+          }).catch(function () {
+            clearSession();
+          });
+        }
+
+        function setAuthTab(tab) {
+          var loginTab = document.getElementById("tab-login");
+          var regTab = document.getElementById("tab-register");
+          var loginPanel = document.getElementById("panel-login");
+          var regPanel = document.getElementById("panel-register");
+          var isLogin = tab === "login";
+          if (loginTab) loginTab.setAttribute("aria-selected", isLogin ? "true" : "false");
+          if (regTab) regTab.setAttribute("aria-selected", isLogin ? "false" : "true");
+          if (loginPanel) loginPanel.hidden = !isLogin;
+          if (regPanel) regPanel.hidden = isLogin;
+        }
+
+        var STORAGE_KEY = "collective-hub-v1";
+        var MAX_NAME = 40;
+        var MAX_IDEA = 600;
+        var MAX_TITLE = 120;
+        var MAX_POST = 8000;
+
+        var categories = [
+          {
+            id: "visual",
+            name: "Visual arts",
+            description: "Illustration, photography, gallery, craft",
+          },
+          {
+            id: "words",
+            name: "Writing & story",
+            description: "Fiction, poetry, scripts, essays",
+          },
+          {
+            id: "sound",
+            name: "Music & sound",
+            description: "Scores, production, performance",
+          },
+          {
+            id: "motion",
+            name: "Film & motion",
+            description: "Video, animation, motion design",
+          },
+          {
+            id: "design",
+            name: "Design & product",
+            description: "UX, brand, systems, strategy",
+          },
+          {
+            id: "open",
+            name: "Open studio",
+            description: "Cross-discipline, meta, community ops",
+          },
+        ];
+
+        function escapeHtml(text) {
+          var div = document.createElement("div");
+          div.textContent = text == null ? "" : String(text);
+          return div.innerHTML;
+        }
+
+        function trimLen(s, max) {
+          var t = String(s || "").trim();
+          return t.length > max ? t.slice(0, max) : t;
+        }
+
+        function uuid() {
+          if (crypto.randomUUID) return crypto.randomUUID();
+          return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+        }
+
+        function nowIso() {
+          return new Date().toISOString();
+        }
+
+        function loadState() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return defaultState();
+            var data = JSON.parse(raw);
+            if (data && data.version === 1) return migrate(data);
+          } catch (e) {}
+          return defaultState();
+        }
+
+        function defaultState() {
+          var seedThread = {
+            id: uuid(),
+            categoryId: "design",
+            title: "How do you share WIP without losing momentum?",
+            author: "Studio mentor",
+            createdAt: nowIso(),
+            posts: [
+              {
+                id: uuid(),
+                body:
+                  "Curious how folks here balance feedback loops vs. endless polishing. Do you time-box critiques?",
+                author: "Studio mentor",
+                createdAt: nowIso(),
+              },
+            ],
+          };
+          return {
+            version: 1,
+            ideas: [
+              {
+                id: uuid(),
+                body: "A tiny podcast recorded only on walks—episodes capped at 8 minutes.",
+                author: "Walktape",
+                createdAt: nowIso(),
+              },
+            ],
+            threads: [seedThread],
+          };
+        }
+
+        function migrate(data) {
+          if (!Array.isArray(data.ideas)) data.ideas = [];
+          if (!Array.isArray(data.threads)) data.threads = [];
+          return data;
+        }
+
+        function saveState(state) {
+          if (useApi) return;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {
+            toast("Could not save (storage may be full or disabled).");
+          }
+        }
+
+        var state = loadState();
+
+        function toast(msg) {
+          var el = document.getElementById("toast");
+          el.textContent = msg;
+          el.classList.add("is-visible");
+          clearTimeout(toast._t);
+          toast._t = setTimeout(function () {
+            el.classList.remove("is-visible");
+          }, 3200);
+        }
+
+        /* Display name */
+        var nameInput = document.getElementById("display-name");
+        var savedName = "";
+        try {
+          savedName = localStorage.getItem("collective-display-name") || "";
+        } catch (e) {}
+        nameInput.value =
+          currentUser && currentUser.username ? currentUser.username : savedName;
+        nameInput.addEventListener("change", function () {
+          if (currentUser && currentUser.username) return;
+          var v = trimLen(nameInput.value, MAX_NAME);
+          nameInput.value = v;
+          try {
+            localStorage.setItem("collective-display-name", v);
+          } catch (e) {}
+        });
+
+        /* Auth dialog */
+        var authDialog = document.getElementById("auth-dialog");
+        document.getElementById("btn-open-login").addEventListener("click", function () {
+          setAuthTab("login");
+          if (authDialog) authDialog.showModal();
+        });
+        document.getElementById("btn-open-register").addEventListener("click", function () {
+          setAuthTab("register");
+          if (authDialog) authDialog.showModal();
+        });
+        document.getElementById("btn-logout").addEventListener("click", function () {
+          clearSession();
+          toast("Logged out.");
+        });
+        document.getElementById("tab-login").addEventListener("click", function () {
+          setAuthTab("login");
+        });
+        document.getElementById("tab-register").addEventListener("click", function () {
+          setAuthTab("register");
+        });
+        function closeAuthDialog() {
+          if (authDialog) authDialog.close();
+        }
+        document.getElementById("btn-auth-cancel").addEventListener("click", closeAuthDialog);
+        document.getElementById("btn-auth-cancel-2").addEventListener("click", closeAuthDialog);
+
+        document.getElementById("form-login").addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!useApi) {
+            toast("Open this app from http://localhost:4000/ after running npm start.");
+            return;
+          }
+          var loginId = trimLen(document.getElementById("login-id").value, 255);
+          var pw = document.getElementById("login-password").value;
+          if (!loginId || !pw) return;
+          gql(
+            "mutation ($login: String!, $password: String!) { login(login: $login, password: $password) { token user { id username email createdAt } } }",
+            { login: loginId, password: pw }
+          )
+            .then(function (data) {
+              handleGqlErrors(data);
+              var p = data.data.login;
+              saveSession(p.token, p.user);
+              closeAuthDialog();
+              document.getElementById("login-password").value = "";
+              toast("Welcome back, @" + p.user.username);
+            })
+            .catch(function (err) {
+              toast(err.message || "Login failed.");
+            });
+        });
+
+        document.getElementById("form-register").addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!useApi) {
+            toast("Open this app from http://localhost:4000/ after running npm start.");
+            return;
+          }
+          var u = trimLen(document.getElementById("reg-username").value, 32);
+          var em = trimLen(document.getElementById("reg-email").value, 255);
+          var pw = document.getElementById("reg-password").value;
+          var userRe = /^[a-zA-Z0-9_]{3,32}$/;
+          var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!userRe.test(u)) {
+            toast("Username: 3–32 characters, letters, numbers, or underscore only.");
+            return;
+          }
+          if (!emailRe.test(em)) {
+            toast("Enter a valid email address.");
+            return;
+          }
+          if (String(pw).length < 8) {
+            toast("Password must be at least 8 characters.");
+            return;
+          }
+          gql(
+            "mutation ($username: String!, $email: String!, $password: String!) { register(username: $username, email: $email, password: $password) { token user { id username email createdAt } } }",
+            { username: u, email: em, password: pw }
+          )
+            .then(function (data) {
+              handleGqlErrors(data);
+              var p = data.data.register;
+              saveSession(p.token, p.user);
+              closeAuthDialog();
+              document.getElementById("reg-password").value = "";
+              toast("Account created. Hello, @" + p.user.username);
+            })
+            .catch(function (err) {
+              toast(err.message || "Could not register.");
+            });
+        });
+
+        function getAuthor() {
+          if (currentUser && currentUser.username) return currentUser.username;
+          var n = trimLen(nameInput.value, MAX_NAME);
+          return n || "Anonymous creative";
+        }
+
+        /* Navigation */
+        var views = {
+          home: document.getElementById("view-home"),
+          ideas: document.getElementById("view-ideas"),
+          forum: document.getElementById("view-forum"),
+          scale: document.getElementById("view-scale"),
+        };
+
+        function showView(id) {
+          Object.keys(views).forEach(function (key) {
+            views[key].hidden = key !== id;
+          });
+          document.querySelectorAll(".nav button[data-nav]").forEach(function (btn) {
+            btn.setAttribute("aria-current", btn.getAttribute("data-nav") === id ? "true" : "false");
+          });
+          if (id === "ideas") renderIdeas();
+          if (id === "forum") renderForumChrome();
+        }
+
+        document.querySelectorAll("[data-nav]").forEach(function (el) {
+          el.addEventListener("click", function (e) {
+            var id = el.getAttribute("data-nav");
+            if (!id) return;
+            e.preventDefault();
+            showView(id);
+            if (id === "forum" && selectedCategoryId) renderThreadList(selectedCategoryId);
+          });
+        });
+
+        /* Ideas */
+        function renderIdeas() {
+          var grid = document.getElementById("idea-grid");
+          grid.innerHTML = "";
+          var list = state.ideas.slice().reverse();
+          if (!list.length) {
+            grid.innerHTML =
+              '<p class="section-desc" style="margin:0">No ideas yet—post one from the home page.</p>';
+            return;
+          }
+          list.forEach(function (idea) {
+            var card = document.createElement("article");
+            card.className = "idea-card";
+            card.innerHTML =
+              '<p>' +
+              escapeHtml(idea.body) +
+              "</p>" +
+              '<div class="idea-card__meta">' +
+              escapeHtml(idea.author) +
+              " · " +
+              formatDate(idea.createdAt) +
+              "</div>";
+            grid.appendChild(card);
+          });
+        }
+
+        function formatDate(iso) {
+          try {
+            var d = new Date(iso);
+            return d.toLocaleString(undefined, {
+              dateStyle: "medium",
+              timeStyle: "short",
+            });
+          } catch (e) {
+            return "";
+          }
+        }
+
+        document.getElementById("btn-quick-idea").addEventListener("click", function () {
+          var ta = document.getElementById("quick-idea");
+          var body = trimLen(ta.value, MAX_IDEA);
+          if (!body) {
+            toast("Write something first.");
+            return;
+          }
+          var author = getAuthor();
+          if (useApi) {
+            gql(
+              "mutation ($body: String!, $author: String!) { createIdea(body: $body, author: $author) { id body author createdAt } }",
+              { body: body, author: author }
+            )
+              .then(function (data) {
+                handleGqlErrors(data);
+                state.ideas.push(data.data.createIdea);
+                ta.value = "";
+                toast("Posted to the ideas wall.");
+                showView("ideas");
+              })
+              .catch(function (err) {
+                toast(err.message || "Could not post idea.");
+              });
+            return;
+          }
+          state.ideas.push({
+            id: uuid(),
+            body: body,
+            author: author,
+            createdAt: nowIso(),
+          });
+          saveState(state);
+          ta.value = "";
+          toast("Posted to the ideas wall.");
+          showView("ideas");
+        });
+
+        /* Forum */
+        var selectedCategoryId = null;
+        var openThreadId = null;
+
+        var forumBrowse = document.getElementById("forum-browse");
+        var threadView = document.getElementById("thread-view");
+        var categoryListEl = document.getElementById("category-list");
+        var threadListEl = document.getElementById("thread-list");
+        var forumCategoryTitle = document.getElementById("forum-category-title");
+        var btnNewThread = document.getElementById("btn-new-thread");
+        var newThreadForm = document.getElementById("new-thread-form");
+
+        function renderForumChrome() {
+          categoryListEl.innerHTML = "";
+          categories.forEach(function (cat) {
+            var li = document.createElement("li");
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.setAttribute("data-category-id", cat.id);
+            btn.innerHTML =
+              "<span>" +
+              escapeHtml(cat.name) +
+              '</span><span class="cat-desc">' +
+              escapeHtml(cat.description) +
+              "</span>";
+            btn.addEventListener("click", function () {
+              selectedCategoryId = cat.id;
+              openThreadId = null;
+              categoryListEl.querySelectorAll("button").forEach(function (b) {
+                b.removeAttribute("aria-current");
+              });
+              btn.setAttribute("aria-current", "true");
+              forumCategoryTitle.textContent = cat.name;
+              btnNewThread.hidden = false;
+              newThreadForm.hidden = false;
+              forumBrowse.classList.remove("is-hidden");
+              threadView.classList.remove("is-open");
+              renderThreadList(cat.id);
+            });
+            li.appendChild(btn);
+            categoryListEl.appendChild(li);
+          });
+          if (selectedCategoryId) {
+            var match = categories.find(function (c) {
+              return c.id === selectedCategoryId;
+            });
+            if (match) {
+              forumCategoryTitle.textContent = match.name;
+              btnNewThread.hidden = false;
+              newThreadForm.hidden = false;
+              var currentBtn = categoryListEl.querySelector(
+                '[data-category-id="' + selectedCategoryId + '"]'
+              );
+              if (currentBtn) currentBtn.setAttribute("aria-current", "true");
+              renderThreadList(selectedCategoryId);
+            } else {
+              selectedCategoryId = null;
+              forumCategoryTitle.textContent = "Pick a category";
+              btnNewThread.hidden = true;
+              newThreadForm.hidden = true;
+            }
+          } else {
+            forumCategoryTitle.textContent = "Pick a category";
+            btnNewThread.hidden = true;
+            newThreadForm.hidden = true;
+            threadListEl.innerHTML = "";
+          }
+        }
+
+        function renderThreadList(categoryId) {
+          threadListEl.innerHTML = "";
+          var threads = state.threads.filter(function (t) {
+            return t.categoryId === categoryId;
+          });
+          threads.sort(function (a, b) {
+            return new Date(b.createdAt) - new Date(a.createdAt);
+          });
+          if (!threads.length) {
+            var empty = document.createElement("li");
+            empty.innerHTML =
+              '<span class="thread-meta" style="display:block;padding:1rem">No threads yet—start one below.</span>';
+            threadListEl.appendChild(empty);
+            return;
+          }
+          threads.forEach(function (t) {
+            var li = document.createElement("li");
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.innerHTML =
+              '<span class="thread-title">' +
+              escapeHtml(t.title) +
+              "</span>" +
+              '<span class="thread-meta">' +
+              escapeHtml(t.author) +
+              " · " +
+              formatDate(t.createdAt) +
+              " · " +
+              t.posts.length +
+              " " +
+              (t.posts.length === 1 ? "post" : "posts") +
+              "</span>";
+            btn.addEventListener("click", function () {
+              openThread(t.id);
+            });
+            li.appendChild(btn);
+            threadListEl.appendChild(li);
+          });
+        }
+
+        function findThread(id) {
+          for (var i = 0; i < state.threads.length; i++) {
+            if (state.threads[i].id === id) return state.threads[i];
+          }
+          return null;
+        }
+
+        function openThread(id) {
+          var t = findThread(id);
+          if (!t) return;
+          openThreadId = id;
+          forumBrowse.classList.add("is-hidden");
+          threadView.classList.add("is-open");
+          document.getElementById("thread-view-title").textContent = t.title;
+          document.getElementById("thread-view-meta").textContent =
+            t.author + " · " + formatDate(t.createdAt);
+          var stream = document.getElementById("post-stream");
+          stream.innerHTML = "";
+          t.posts.forEach(function (p) {
+            var article = document.createElement("article");
+            article.className = "post";
+            article.innerHTML =
+              '<div><span class="post__author">' +
+              escapeHtml(p.author) +
+              '</span><span class="post__when">' +
+              formatDate(p.createdAt) +
+              "</span></div>" +
+              '<p class="post__body">' +
+              escapeHtml(p.body) +
+              "</p>";
+            stream.appendChild(article);
+          });
+          document.getElementById("reply-body").value = "";
+        }
+
+        document.getElementById("btn-back-threads").addEventListener("click", function () {
+          openThreadId = null;
+          threadView.classList.remove("is-open");
+          forumBrowse.classList.remove("is-hidden");
+          if (selectedCategoryId) renderThreadList(selectedCategoryId);
+        });
+
+        document.getElementById("btn-create-thread").addEventListener("click", function () {
+          if (!selectedCategoryId) {
+            toast("Choose a category first.");
+            return;
+          }
+          var title = trimLen(document.getElementById("new-thread-title").value, MAX_TITLE);
+          var body = trimLen(document.getElementById("new-thread-body").value, MAX_POST);
+          if (!title || !body) {
+            toast("Add a title and first message.");
+            return;
+          }
+          var author = getAuthor();
+          if (useApi) {
+            gql(
+              "mutation ($categoryId: ID!, $title: String!, $author: String!, $firstBody: String!) { createThread(categoryId: $categoryId, title: $title, author: $author, firstBody: $firstBody) { id categoryId title author createdAt posts { id threadId body author createdAt } } }",
+              {
+                categoryId: selectedCategoryId,
+                title: title,
+                author: author,
+                firstBody: body,
+              }
+            )
+              .then(function (data) {
+                handleGqlErrors(data);
+                var t = data.data.createThread;
+                var thread = {
+                  id: t.id,
+                  categoryId: t.categoryId,
+                  title: t.title,
+                  author: t.author,
+                  createdAt: t.createdAt,
+                  posts: (t.posts || []).map(function (p) {
+                    return {
+                      id: p.id,
+                      body: p.body,
+                      author: p.author,
+                      createdAt: p.createdAt,
+                    };
+                  }),
+                };
+                state.threads.push(thread);
+                document.getElementById("new-thread-title").value = "";
+                document.getElementById("new-thread-body").value = "";
+                toast("Thread created.");
+                renderThreadList(selectedCategoryId);
+                openThread(thread.id);
+              })
+              .catch(function (err) {
+                toast(err.message || "Could not create thread.");
+              });
+            return;
+          }
+          var thread = {
+            id: uuid(),
+            categoryId: selectedCategoryId,
+            title: title,
+            author: author,
+            createdAt: nowIso(),
+            posts: [
+              {
+                id: uuid(),
+                body: body,
+                author: author,
+                createdAt: nowIso(),
+              },
+            ],
+          };
+          state.threads.push(thread);
+          saveState(state);
+          document.getElementById("new-thread-title").value = "";
+          document.getElementById("new-thread-body").value = "";
+          toast("Thread created.");
+          renderThreadList(selectedCategoryId);
+          openThread(thread.id);
+        });
+
+        document.getElementById("btn-reply").addEventListener("click", function () {
+          if (!openThreadId) return;
+          var t = findThread(openThreadId);
+          if (!t) return;
+          var body = trimLen(document.getElementById("reply-body").value, MAX_POST);
+          if (!body) {
+            toast("Write a reply first.");
+            return;
+          }
+          var author = getAuthor();
+          if (useApi) {
+            gql(
+              "mutation ($threadId: ID!, $body: String!, $author: String!) { createPost(threadId: $threadId, body: $body, author: $author) { id threadId body author createdAt } }",
+              { threadId: openThreadId, body: body, author: author }
+            )
+              .then(function (data) {
+                handleGqlErrors(data);
+                var p = data.data.createPost;
+                t.posts.push({
+                  id: p.id,
+                  body: p.body,
+                  author: p.author,
+                  createdAt: p.createdAt,
+                });
+                document.getElementById("reply-body").value = "";
+                openThread(openThreadId);
+                toast("Reply posted.");
+              })
+              .catch(function (err) {
+                toast(err.message || "Could not post reply.");
+              });
+            return;
+          }
+          t.posts.push({
+            id: uuid(),
+            body: body,
+            author: author,
+            createdAt: nowIso(),
+          });
+          saveState(state);
+          document.getElementById("reply-body").value = "";
+          openThread(openThreadId);
+          toast("Reply posted.");
+        });
+
+        /* Initial: try GraphQL + DB, then fall back to localStorage state */
+        initFromApi()
+          .catch(function () {
+            useApi = false;
+          })
+          .then(function () {
+            return refreshSession();
+          })
+          .finally(function () {
+            updateStorageHints();
+            updateAuthUI();
+            showView("home");
+          });
+      })();
+    </script>
+  </body>
+</html>

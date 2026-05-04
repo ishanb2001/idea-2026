@@ -12,4 +12,5 @@ ENV PORT=4000
 
 EXPOSE 4000
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node prisma/seed.js && node server.mjs"]
+# Seed once manually if needed: railway run node prisma/seed.js
+CMD ["sh", "-c", "npx prisma migrate deploy && node server.mjs"]

@@ -99,6 +99,18 @@ Or build the included **`Dockerfile`** and run the container with those env vars
 
 Your users open **your site’s HTTPS URL**; the browser loads `index.html` from that host and talks to **`/graphql`** on the same origin — no extra CORS setup when UI and API share the domain.
 
+## Railway keeps crashing — check these first
+
+1. **`DATABASE_URL`** — On the **web** service (not Postgres), Variables must include `DATABASE_URL`. Easiest: create Postgres in the same project, open Postgres → **Variables**, copy `DATABASE_URL`, paste into the **web** service Variables (or use Railway’s “Reference variable” to link them).
+
+2. **`JWT_SECRET`** — On the **web** service, add a variable `JWT_SECRET` with **at least 32 characters** (e.g. run `openssl rand -hex 32` locally and paste). If it’s missing or too short, the app **exits on purpose** in production.
+
+3. **`NODE_ENV`** — Should be `production` (Dockerfile sets this). Don’t remove `JWT_SECRET` thinking dev mode will skip the check.
+
+4. **Logs** — Railway → your **web** service → **Deployments** → latest deploy → **View logs**. Read the **first red error**; that’s the real reason (often “Can’t reach database server” or the JWT message above).
+
+5. **First-time categories** — After the app stays up, run seed once: **Railway shell** (or “Run command”) → `node prisma/seed.js` so forum categories exist.
+
 ## Security notes for a public site
 
 - Use **HTTPS** (almost always provided by the host).

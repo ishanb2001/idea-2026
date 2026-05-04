@@ -26,7 +26,8 @@ const JWT_SECRET = process.env.JWT_SECRET || "collective-dev-insecure";
 if (NODE_ENV === "production") {
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
     console.error(
-      "Refusing to start: set JWT_SECRET in the environment (at least 32 characters) for production."
+      "Refusing to start: JWT_SECRET must be at least 32 characters.\n" +
+        "In Railway: open your web service → Variables → add JWT_SECRET (use: openssl rand -hex 32 in Terminal)."
     );
     process.exit(1);
   }
@@ -344,7 +345,7 @@ httpServer.on("error", function (err) {
   }
   throw err;
 });
-httpServer.listen(PORT, () => {
-  console.log(`Collective: http://localhost:${PORT}/`);
-  console.log(`GraphQL:  http://localhost:${PORT}/graphql`);
+httpServer.listen(PORT, "0.0.0.0", () => {
+  console.log(`Collective listening on 0.0.0.0:${PORT}`);
+  console.log(`GraphQL: /graphql`);
 });
